@@ -32,6 +32,15 @@ class Exercise extends Model
     ];
 
     /**
+     * @var list<string>
+     */
+    protected $hidden = [
+        'solution_sql',
+        'verification_sql',
+        'correct_option',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

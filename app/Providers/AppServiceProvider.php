@@ -17,6 +17,7 @@ use App\Services\Grading\ReadQueryGradingStrategy;
 use App\Services\Sql\MySqlGuardService;
 use App\Services\Sql\MySqlSandboxExecutor;
 use App\Services\Sql\SqlResultComparator;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -48,6 +49,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (config('app.env') === 'production' && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
     }
 }

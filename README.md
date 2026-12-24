@@ -161,7 +161,8 @@ php artisan test
 php vendor/bin/pint --test
 ```
 
-## Dokumentasi Desain
+## Dokumentasi Desain & Deploy
 
+- Panduan deploy gratis (Render + Aiven MySQL 8): [`docs/DEPLOY_RENDER_AIVEN.md`](docs/DEPLOY_RENDER_AIVEN.md)
 - Spesifikasi arsitektur & produk: [`docs/superpowers/specs/2026-12-24-belajarsql-design.md`](docs/superpowers/specs/2026-12-24-belajarsql-design.md)
 - Spesifikasi sistem desain & aksesibilitas UI: [`DESIGN.md`](DESIGN.md)

@@ -327,16 +327,44 @@ function announceLive(message) {
     });
 }
 
+function isRunnableSqlSnippet(raw) {
+    const cleaned = String(raw || '')
+        .replace(/--[^\n]*/g, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .trim();
+    if (!cleaned) return false;
+    if (!/^(SELECT|WITH|INSERT|UPDATE|DELETE|SHOW|DESCRIBE|EXPLAIN)\b/i.test(cleaned)) {
+        return false;
+    }
+    const placeholderPattern = /\b(nama_tabel|nama_kolom|kolom1|kolom2|tabel_a|tabel_b|kondisi|ekspresi|FUNGSI|nilai_baru|nilai1|nilai2)\b|<\w+>|\.\.\./i;
+    if (placeholderPattern.test(cleaned)) {
+        return false;
+    }
+    return true;
+}
+
 function initSchemaExplorer(activeEditorGetter, onAfterInsert = null) {
     document.querySelectorAll('[data-schema-explorer]').forEach((container) => {
         const listEl = container.querySelector('[data-schema-list]');
         const statusEl = container.querySelector('[data-schema-status]');
         const reloadBtn = container.querySelector('[data-schema-reload]');
 
-        function bindInsertButtons() {
-            container.querySelectorAll('summary button').forEach((btn) => {
-                btn.addEventListener('click', (e) => e.stopPropagation());
+        function bindSchemaInteractions() {
+            container.querySelectorAll('[data-schema-toggle]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const expanded = btn.getAttribute('aria-expanded') === 'true';
+                    const nextExpanded = !expanded;
+                    btn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+                    const panelId = btn.getAttribute('aria-controls');
+                    if (panelId) {
+                        const panel = document.getElementById(panelId);
+                        if (panel) {
+                            panel.hidden = !nextExpanded;
+                        }
+                    }
+                });
             });
+
             container.querySelectorAll('[data-insert-identifier]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const ident = btn.dataset.insertIdentifier || '';
@@ -358,22 +386,26 @@ function initSchemaExplorer(activeEditorGetter, onAfterInsert = null) {
             }
             listEl.innerHTML = tables
                 .map((tbl, idx) => {
+                    const isOpen = idx === 0;
+                    const panelId = `schema-cols-${escapeHtml(tbl.name)}`;
                     const colsHtml = (tbl.columns || [])
                         .map((col) => {
                             let keyBadge = '';
                             if (col.key === 'PRI') {
                                 keyBadge = `<span class="badge badge-accent font-mono">PK</span>`;
+                            } else if (col.references) {
+                                keyBadge = `<span class="badge badge-info font-mono">FK -&gt; ${escapeHtml(col.references)}</span>`;
                             } else if (col.key === 'MUL') {
-                                keyBadge = `<span class="badge badge-info font-mono">FK</span>`;
+                                keyBadge = `<span class="badge badge-neutral font-mono">IDX</span>`;
                             } else if (col.key === 'UNI') {
                                 keyBadge = `<span class="badge badge-neutral font-mono">UQ</span>`;
                             }
                             const nullTag = col.nullable ? `<span class="text-[11px] text-[var(--text-muted)]">NULL</span>` : '';
-                            return `<li class="flex items-center justify-between gap-2 py-1">
-                                <button type="button" data-insert-identifier="${escapeHtml(col.name)}" class="text-left font-mono text-xs text-[var(--text-primary)] hover:text-[var(--accent-text)] hover:underline min-h-[32px] px-1 rounded">
+                            return `<li class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1">
+                                <button type="button" data-insert-identifier="${escapeHtml(col.name)}" class="inline-flex items-center text-left font-mono text-xs text-[var(--text-primary)] hover:text-[var(--accent-text)] hover:underline min-h-[44px] min-w-[44px] lg:min-h-[34px] lg:min-w-0 px-1 rounded-[var(--radius-sm)]">
                                     ${escapeHtml(col.name)}
                                 </button>
-                                <span class="flex items-center gap-1.5 shrink-0">
+                                <span class="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-full">
                                     ${keyBadge}
                                     ${nullTag}
                                     <span class="font-mono text-[11px] text-[var(--text-muted)]">${escapeHtml(col.type)}</span>
@@ -382,29 +414,40 @@ function initSchemaExplorer(activeEditorGetter, onAfterInsert = null) {
                         })
                         .join('');
 
-                    return `<details class="border border-[var(--border-subtle)] rounded-[var(--radius-md)] bg-[var(--bg-surface)]" ${idx === 0 ? 'open' : ''}>
-                        <summary class="flex items-center justify-between gap-2 px-3 py-2.5 min-h-[44px] hover:bg-[var(--bg-subtle)]">
-                            <span class="flex items-center gap-2 min-w-0">
+                    return `<div data-schema-table>
+                        <div class="flex items-center justify-between gap-2 px-2 py-1 hover:bg-[var(--bg-subtle)] transition-colors">
+                            <button
+                                type="button"
+                                data-schema-toggle
+                                aria-expanded="${isOpen ? 'true' : 'false'}"
+                                aria-controls="${panelId}"
+                                class="flex-1 min-w-0 flex items-center gap-2 min-h-[44px] px-1.5 text-left rounded-[var(--radius-sm)]"
+                            >
+                                <svg class="schema-chevron w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M6 3.5L10.5 8L6 12.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
                                 <span class="font-mono text-sm font-semibold text-[var(--text-primary)] truncate">${escapeHtml(tbl.name)}</span>
-                                <span class="text-xs tabular-nums text-[var(--text-muted)]">${escapeHtml(tbl.row_count)} baris</span>
-                            </span>
-                            <span class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" data-insert-identifier="${escapeHtml(tbl.name)}" class="text-xs font-medium px-2 py-1 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]">
-                                    Sisipkan
-                                </button>
-                            </span>
-                        </summary>
-                        <ul class="px-3 pb-2.5 pt-1 border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
+                                <span class="text-xs tabular-nums text-[var(--text-muted)] shrink-0">${escapeHtml(tbl.row_count)} baris</span>
+                            </button>
+                            <button
+                                type="button"
+                                data-insert-identifier="${escapeHtml(tbl.name)}"
+                                class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[34px] px-2.5 text-xs font-medium rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] shrink-0"
+                            >
+                                Sisipkan
+                            </button>
+                        </div>
+                        <ul id="${panelId}" ${isOpen ? '' : 'hidden'} class="px-3 py-1 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] divide-y divide-[var(--border-subtle)]">
                             ${colsHtml}
                         </ul>
-                    </details>`;
+                    </div>`;
                 })
                 .join('');
 
-            bindInsertButtons();
+            bindSchemaInteractions();
         }
 
-        bindInsertButtons();
+        bindSchemaInteractions();
 
         if (reloadBtn) {
             reloadBtn.addEventListener('click', async () => {
@@ -469,9 +512,14 @@ export function initExerciseWorkbench() {
     const exerciseId = Number.parseInt(root.dataset.exerciseId || '0', 10);
     const exerciseType = root.dataset.exerciseType || 'read';
     const starterSql = root.dataset.starterSql || '';
+    const exampleSql = root.dataset.exampleSql || '';
+    const activeExerciseTitle = root.dataset.activeExerciseTitle || '';
     const nextUrl = root.dataset.nextUrl || '';
     const nextLabel = root.dataset.nextLabel || 'Lanjut ke Materi Berikutnya';
     const totalHints = Number.parseInt(root.dataset.totalHints || '0', 10);
+
+    let editorMode = root.dataset.editorMode || 'exercise';
+    let lastLoadedExampleSql = editorMode === 'example' ? exampleSql : '';
 
     const attemptsKey = `belajarsql_attempts_${exerciseId}`;
     let failedAttempts = Number.parseInt(window.sessionStorage.getItem(attemptsKey) || '0', 10) || 0;
@@ -490,6 +538,9 @@ export function initExerciseWorkbench() {
     const truncatedNotice = root.querySelector('[data-truncated-notice]');
     const explainTabsWrap = root.querySelector('[data-explain-tabs]');
     const explainBody = root.querySelector('[data-explain-body]');
+    const contextBadgeEl = root.querySelector('[data-editor-context-badge]');
+    const contextTextEl = root.querySelector('[data-editor-context-text]');
+    const soalTabBtn = document.getElementById('tab-soal');
 
     let editor = null;
     const editorShell = root.querySelector('[data-sql-editor-shell]');
@@ -501,12 +552,79 @@ export function initExerciseWorkbench() {
         });
     }
 
+    function setContextMode(mode) {
+        editorMode = mode;
+        if (contextBadgeEl) {
+            if (mode === 'example') {
+                contextBadgeEl.textContent = 'Contoh Materi';
+                contextBadgeEl.className = 'badge badge-info shrink-0';
+            } else {
+                contextBadgeEl.textContent = 'Latihan Aktif';
+                contextBadgeEl.className = 'badge badge-accent shrink-0';
+            }
+        }
+        if (contextTextEl) {
+            if (mode === 'example') {
+                contextTextEl.textContent =
+                    'Sedang mencoba contoh materi. Buka tab Soal atau klik Kerjakan Latihan untuk memuat template latihan.';
+            } else {
+                contextTextEl.innerHTML = `Latihan aktif: <strong class="text-[var(--text-primary)]">${escapeHtml(activeExerciseTitle)}</strong>`;
+            }
+        }
+    }
+
     function switchMobileToEditor() {
         const mobileEditorTab = document.querySelector('[data-mobile-tab="editor"]');
         if (mobileEditorTab && window.innerWidth < 1024) {
             mobileEditorTab.click();
         }
     }
+
+    function switchMobileToLearn() {
+        const mobileLearnTab = document.querySelector('[data-mobile-tab="learn"]');
+        if (mobileLearnTab && window.innerWidth < 1024) {
+            mobileLearnTab.click();
+        }
+    }
+
+    function loadStarterIfHoldingExample() {
+        if (!editor || exerciseType === 'quiz') return;
+        const current = editor.getValue().trim();
+        const matchesExample =
+            current === '' ||
+            (exampleSql.trim() !== '' && current === exampleSql.trim()) ||
+            (lastLoadedExampleSql.trim() !== '' && current === lastLoadedExampleSql.trim());
+
+        if (matchesExample) {
+            editor.setValue(starterSql);
+            setContextMode('exercise');
+            announceLive(`Template latihan dimuat: ${activeExerciseTitle}`);
+        } else if (editorMode === 'example') {
+            setContextMode('exercise');
+        }
+    }
+
+    function openSoalTab() {
+        switchMobileToLearn();
+        if (soalTabBtn) {
+            soalTabBtn.click();
+            soalTabBtn.focus();
+            const scrollHost = document.getElementById('panel-soal')?.parentElement;
+            if (scrollHost) scrollHost.scrollTop = 0;
+        }
+    }
+
+    if (soalTabBtn) {
+        soalTabBtn.addEventListener('belajarsql:tab-activated', () => {
+            loadStarterIfHoldingExample();
+        });
+    }
+
+    root.querySelectorAll('[data-start-lesson-exercises], [data-open-soal-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            openSoalTab();
+        });
+    });
 
     initSchemaExplorer(
         () => editor,
@@ -521,12 +639,62 @@ export function initExerciseWorkbench() {
             const sql = btn.dataset.loadExampleSql || '';
             if (editor && sql) {
                 editor.setValue(sql);
+                lastLoadedExampleSql = sql;
+                setContextMode('example');
                 switchMobileToEditor();
                 editor.textarea?.focus();
-                announceLive('Contoh query dimuat ke editor SQL.');
+                announceLive('Contoh query materi dimuat ke editor SQL.');
             }
         });
     });
+
+    // Enhance runnable SQL code blocks inside #panel-materi .prose-sql pre
+    if (editor && exerciseType !== 'quiz') {
+        const materiPanel = document.getElementById('panel-materi');
+        if (materiPanel) {
+            materiPanel.querySelectorAll('.prose-sql pre').forEach((pre) => {
+                if (pre.closest('.prose-sql-block')) return;
+                const codeEl = pre.querySelector('code');
+                const rawSql = (codeEl?.dataset.rawSql ?? codeEl?.textContent ?? pre.textContent ?? '').trim();
+                if (codeEl && codeEl.dataset.sqlHighlighted !== '1') {
+                    codeEl.dataset.rawSql = rawSql;
+                    codeEl.dataset.sqlHighlighted = '1';
+                    codeEl.innerHTML = highlightSql(rawSql);
+                }
+                if (!isRunnableSqlSnippet(rawSql)) return;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'prose-sql-block';
+
+                const header = document.createElement('div');
+                header.className = 'prose-sql-block-header';
+
+                const label = document.createElement('span');
+                label.className = 'font-mono text-[11px] font-semibold uppercase tracking-wide text-[var(--editor-muted)]';
+                label.textContent = 'SQL';
+
+                const tryBtn = document.createElement('button');
+                tryBtn.type = 'button';
+                tryBtn.className = 'prose-sql-try-btn';
+                tryBtn.textContent = 'Coba di Editor';
+                tryBtn.addEventListener('click', () => {
+                    editor.setValue(rawSql);
+                    lastLoadedExampleSql = rawSql;
+                    setContextMode('example');
+                    switchMobileToEditor();
+                    editor.textarea?.focus();
+                    announceLive('Contoh SQL dari materi dimuat ke editor.');
+                });
+
+                header.appendChild(label);
+                header.appendChild(tryBtn);
+
+                pre.parentNode?.insertBefore(wrapper, pre);
+                wrapper.appendChild(header);
+                wrapper.appendChild(pre);
+            });
+        }
+    }
 
     function isExerciseAlreadyCompleted() {
         let serverIds = [];
@@ -613,7 +781,7 @@ export function initExerciseWorkbench() {
                     let html = `<div class="rounded-[var(--radius-md)] border border-[var(--info-border)] bg-[var(--info-bg)] p-3.5 text-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <p class="font-semibold text-[var(--info-text)]">Kunci Jawaban Referensi</p>
-                            ${data.solution_sql && editor ? `<button type="button" data-copy-solution class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--info-border)] bg-[var(--bg-surface)] text-[var(--info-text)] hover:bg-[var(--bg-subtle)]">Salin ke Editor</button>` : ''}
+                            ${data.solution_sql && editor ? `<button type="button" data-copy-solution class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[32px] text-xs font-semibold px-2.5 py-1 rounded border border-[var(--info-border)] bg-[var(--bg-surface)] text-[var(--info-text)] hover:bg-[var(--bg-subtle)]">Salin ke Editor</button>` : ''}
                         </div>`;
                     if (data.solution_sql) {
                         html += `<pre class="p-3 rounded-[var(--radius-md)] bg-[var(--editor-bg)] text-[var(--editor-text)] font-mono text-xs overflow-x-auto leading-relaxed">${highlightSql(data.solution_sql)}</pre>`;
@@ -632,6 +800,7 @@ export function initExerciseWorkbench() {
                     if (copyBtn && editor && data.solution_sql) {
                         copyBtn.addEventListener('click', () => {
                             editor.setValue(data.solution_sql);
+                            setContextMode('exercise');
                             switchMobileToEditor();
                             editor.textarea?.focus();
                             announceLive('Kunci jawaban disalin ke editor.');
@@ -860,8 +1029,9 @@ export function initExerciseWorkbench() {
     if (resetBtn && editor) {
         resetBtn.addEventListener('click', () => {
             editor.setValue(starterSql);
+            setContextMode('exercise');
             editor.textarea?.focus();
-            announceLive('Editor dikembalikan ke query awal.');
+            announceLive('Editor dikembalikan ke template latihan.');
         });
     }
 }

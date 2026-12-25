@@ -261,7 +261,7 @@ Tujuan halaman: memperlihatkan langsung apa yang dipelajari (MySQL 8 dengan data
    - Dua CTA spesifik (R-15):
      - Primer (`#0E6B64`): `Mulai Modul 1` (atau `Lanjutkan Belajar` + nama materi terakhir jika progres sudah ada di `localStorage`/DB).
      - Sekunder (border `#6B7D8A`): `Buka SQL Playground`.
-   - **Kanan (Cuplikan Skema & Query TokoKita Nyata):** Bukan terminal macOS palsu dengan 3 lampu lalu lintas (R-05). Berupa bingkai panel workbench mini nyata: header bertuliskan `Sandbox MySQL 8: TokoKita (6 tabel)`, 4 baris query `SELECT` nyata dengan pewarnaan sintaks editor, diikuti cuplikan 3 baris tabel hasil nyata (`categories` / `products` / `orders`) dengan angka tabular.
+   - **Kanan (Cuplikan Skema & Query TokoKita Nyata):** Bukan terminal macOS palsu dengan 3 lampu lalu lintas (R-05). Berupa bingkai panel workbench mini nyata: header bertuliskan `Sandbox MySQL 8: TokoKita (6 tabel relasional)`, query `SELECT` nyata dengan pewarnaan sintaks editor, tautan langsung `Jalankan di Playground` yang mengirim query ke `/playground?q=...`, diikuti 3 baris hasil asli dari seed TokoKita (`Elektronik: 4 | 717500`, `Aksesori: 4 | 228750`, `Buku: 4 | 193750`) dengan angka tabular.
 2. **Pita Progres Nyata (Hanya data asli dari DB atau `localStorage`):**
    - Satu bilah ringkas penuh lebar (`bg-surface`, border `1px solid #D2DCE2`): menampilkan `Progres Anda: X dari 25 latihan selesai`, progress bar horizontal (`role="progressbar"` dengan `aria-valuenow`), dan keterangan jujur untuk tamu: `Progres tersimpan di browser ini. Masuk atau buat akun agar tersinkronisasi di perangkat lain.`
    - Tidak ada kartu statistik palsu ("10.000+ siswa", "99.9% uptime") dan tidak ada bar logo "Dipercaya oleh" (R-17, R-18, R-36).
@@ -270,12 +270,13 @@ Tujuan halaman: memperlihatkan langsung apa yang dipelajari (MySQL 8 dengan data
      - **Tingkat Dasar** (Modul `01`, `02`, `03`)
      - **Tingkat Menengah** (Modul `04`, `05`)
      - **Tingkat Mahir** (Modul `06`, `07`)
-   - **Komposisi non-seragam (R-05, R-14):** Setiap kelompok tingkat diawali header horizontal dengan nama tingkat dan rentang topik, diikuti daftar baris/kartu modul berstruktur tabel-editorial:
-     - Kolom nomor tabular besar (`01`..`07`), judul modul + deskripsi 1 kalimat, daftar tautan materi langsung (`Materi 1.1`, `1.2`, `1.3`) dengan indikator jumlah latihan selesai pada modul tersebut (`2/4 selesai`), dan tautan aksi langsung (`Buka Modul`).
-     - Desktop: grid 2 kolom untuk `Menengah` & `Mahir`, dan 3 kolom (atau daftar 1 kolom lebar pada tablet) sehingga tidak membentuk bento-grid acak atau kartu identik kosong.
-     - Mobile (`390px`): 1 kolom vertikal bersih dengan tautan materi tersusun rapi (`min-height: 44px`).
+   - **Komposisi non-seragam antar tingkat (R-05, R-14):** Setiap kelompok tingkat diawali header horizontal dengan nama tingkat, rentang modul, dan ringkasan topik, diikuti komposisi yang sengaja berbeda per tingkat tanpa garis aksen teal berulang di semua kartu:
+     - **Tingkat Dasar (Modul 01 sampai 03):** Daftar silabus editorial penuh lebar dalam satu permukaan berbingkai tipis (`divide-y`) dengan indeks tabular kiri (`01`, `02`, `03`), daftar tautan materi langsung di tengah beserta penanda selesai, dan CTA `Buka Modul` di kanan.
+     - **Tingkat Menengah (Modul 04 sampai 05):** Grid 2 kolom seimbang dengan pita header mineral lembut (`--bg-subtle`) dan batas `1px` bersih; garis atas aksen `2px` hanya muncul saat seluruh latihan modul selesai.
+     - **Tingkat Mahir (Modul 06 sampai 07):** Grid 2 kolom terstruktur dilengkapi tag fokus topik ringkas (`DML Rollback`, `Transaksi Aman`, `Constraint & EXPLAIN`, `Index B-Tree`) dan hierarki tipografi yang jelas.
+     - Mobile (`390px`): 1 kolom vertikal bersih dengan seluruh tautan materi memiliki target sentuh `min-height: 44px`.
 4. **Pita Dataset TokoKita & Akses Cepat (Variasi ritme sebelum footer):**
-   - 2 kolom asimetris (Desktop 5:7, Mobile 1 kolom): sisi kiri menjelaskan 6 tabel TokoKita dan cara kerja rollback otomatis sandbox; sisi kanan menampilkan ringkasan 6 tabel (`categories`, `customers`, `products`, `orders`, `order_items`, `reviews`) beserta relasi utamanya dan tautan `Lihat Skema di Playground` serta `Jelajahi 25 Latihan`.
+   - 2 kolom asimetris (Desktop 5:7, Mobile 1 kolom): sisi kiri menjelaskan 6 tabel TokoKita dan cara kerja rollback otomatis sandbox; sisi kanan menampilkan ringkasan 6 tabel (`categories`, `customers`, `products`, `orders`, `order_items`, `reviews`) beserta peran dan kolom relasi kunci utamanya (`category_id -> categories.id`, `customer_id -> customers.id`, dst.) serta tautan `Lihat Skema di Playground` dan `Jelajahi 25 Latihan`.
 5. **Footer Ringkas (Bukan template 4 kolom palsu, R-05):**
    - Satu baris terstruktur (stack di mobile): nama `BelajarSQL`, keterangan `Kurikulum & Sandbox MySQL 8 (Dataset TokoKita)`, serta 3 tautan nyata (`Kurikulum`, `Latihan`, `Playground`).
 
@@ -319,7 +320,7 @@ Pekerjaan utama pengguna di layar ini: membaca konsep singkat, memahami soal dan
    - Materi aktif ditandai dengan latar `#E6F4F2`, teks `#0B5C56` font-weight `600`, dan indikator penanda status selesai (`1/1` atau tanda centang teks `Selesai`).
    - Tombol ciutkan/buka (`aria-expanded`) bekerja penuh di desktop dan kembali menjadi drawer ber-Escape + focus trap di mobile/tablet.
 2. **Panel Kiri (ARIA Tablist dengan navigasi panah Kiri/Kanan):**
-   - **Tab `Materi`:** Konten markdown terformat (heading, paragraf `65ch`, tabel perbandingan, blok contoh SQL dengan tombol `Muat ke Editor` yang benar-benar mengisi editor kanan + pindah ke tab Editor di mobile), plus tautan navigasi bawah `Materi Sebelumnya` dan `Materi Berikutnya`.
+   - **Tab `Materi`:** Konten markdown terformat (heading, paragraf `65ch`, tabel perbandingan, blok contoh SQL bersyntax-highlight dengan header gelap `SQL` dan tombol `Coba di Editor` otomatis untuk snippet runnable), blok contoh utama materi, lalu tombol CTA primer `Kerjakan Latihan Materi Ini (N Soal)` yang mengaktifkan tab `Soal` dan memuat template latihan, didampingi tombol sekunder `Materi Sebelumnya` dan `Materi Berikutnya`.
    - **Tab `Soal`:**
      - Jika materi punya >1 latihan: pemilih pill/tab bernomor (`Latihan 1`, `Latihan 2`, ...) dengan ikon centang + teks status untuk latihan yang sudah lulus.
      - Header soal: judul soal, badge tipe nyata (`SELECT`, `DML`, `EXPLAIN`, atau `Kuis`), dan badge tingkat kesulitan (`Mudah`, `Sedang`, `Sulit`).
@@ -330,8 +331,9 @@ Pekerjaan utama pengguna di layar ini: membaca konsep singkat, memahami soal dan
      - **Progressive Hints & Reveal Panel:**
        - Tombol `Buka Petunjuk (0/N)` yang membuka petunjuk satu per satu.
        - Tombol `Lihat Kunci Jawaban`: nonaktif secara default dengan teks penjelas `Terbuka setelah 2 kali percobaan atau seluruh petunjuk dibuka.` Setelah memenuhi syarat (atau latihan sudah lulus), tombol aktif dan memanggil `POST /api/v1/exercises/{id}/reveal` lalu menampilkan blok `solution_sql` (beserta tombol `Salin ke Editor`) dan `explanation_markdown`.
-   - **Tab `Skema`:** Schema Explorer 6 tabel **TokoKita** (dari `/api/v1/schema`, dilengkapi state loading & error). Klik nama tabel atau kolom menyisipkan identifier tersebut ke posisi kursor di SQL editor dan menampilkan notifikasi sopan pada `aria-live="polite"`.
+   - **Tab `Skema`:** Ringkasan `Peta Relasi TokoKita` diikuti Schema Explorer 6 tabel **TokoKita** dalam satu kontainer berpemisah `divide-y` (tanpa `<button>` bersarang di dalam `<summary>`). Setiap baris tabel memiliki dua tombol sejajar (`toggle` kolom dengan `aria-expanded` dan tombol `Sisipkan`), serta lencana kolom eksplisit (`PK`, `FK -> tabel.kolom`, `IDX`, `UQ`). Klik nama tabel atau kolom menyisipkan identifier tersebut ke posisi kursor di SQL editor dan menampilkan notifikasi sopan pada `aria-live="polite"`.
 3. **Panel Kanan untuk Tipe `read`, `dml`, `explain`:**
+   - **Editor Context Bar (di atas editor):** Menampilkan status konteks editor secara jujur (`Contoh Materi` saat membuka materi dari tab `Materi` dengan `example_sql` runnable, atau `Latihan Aktif: <judul soal>` saat tab `Soal` dibuka / halaman dibuka lewat `?latihan=`), dilengkapi tombol cepat `Lihat Soal` dan `Muat Contoh Materi`.
    - **Atas: Dark SQL Editor (`#121A21`):**
      - Toolbar (`#1A252F`): indikator mode sandbox (`MySQL 8 Sandbox`), tombol `Jalankan` (sekunder di toolbar gelap, shortcut `Ctrl+Enter`), tombol `Periksa Jawaban` (primer `#2DD4BF` teks `#081C1B`, shortcut `Ctrl+Shift+Enter`), dan tombol `Reset` (mengembalikan `starter_sql`).
      - Area kode: gutter nomor baris (`#151F28`) + editor berlapis (`<textarea>` transparan dengan caret terlihat `#E8EFF4` di atas `<pre aria-hidden="true">` pewarna sintaks, padding/font/line-height identik `14px / 1.6`).
@@ -376,10 +378,10 @@ Pekerjaan utama pengguna: menemukan latihan berdasarkan modul, tingkat kesulitan
 Pekerjaan utama pengguna: bereksperimen bebas menjalankan query `SELECT`, `WITH`, `SHOW`, `DESCRIBE`, dan `EXPLAIN` pada 6 tabel **TokoKita**.
 
 - **Desktop (`>= 1024px`):** Dua kolom:
-  - **Kiri (`290px`, dapat diciutkan):** Schema Explorer 6 tabel **TokoKita** (expandable per tabel, menampilkan jumlah baris, nama kolom, tipe data MySQL, badge `PK` / `FK`, dan klik untuk menyisipkan ke editor) + daftar **Contoh Query Siap Pakai** (5 sampai 6 query nyata seperti `Daftar produk stok menipis`, `Total belanja per pelanggan`, `Peringkat produk terlaris`, `Cek EXPLAIN filter tanggal`).
+  - **Kiri (`330px`):** Dua kontainer datar berbingkai tunggal (`divide-y`) tanpa kartu bertumpuk: daftar **Contoh Query Siap Pakai** dan **Schema Explorer** 6 tabel **TokoKita** (termasuk `Peta Relasi TokoKita`, lencana `PK` / `FK -> tabel.kolom` / `IDX` / `UQ`, dan tombol sisipkan sejajar tanpa tombol bersarang di dalam `<summary>`).
   - **Kanan (Flex 1):**
     - Baris header kompak: `<h1>SQL Playground</h1>` + keterangan `Mode baca saja (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN). Maksimal 200 baris per eksekusi.`
-    - Panel Dark SQL Editor dengan tombol `Jalankan Query` (`Ctrl+Enter`), `Format/Bersihkan`, dan `Salin Query`.
+    - Panel Dark SQL Editor (mendukung deep link `?q=...` dari Hero Beranda) dengan tombol `Jalankan Query` (`Ctrl+Enter`), `Bersihkan`, dan `Salin Query`.
     - Panel Hasil Query di bawahnya dengan tombol `Unduh CSV` (aktif hanya saat ada baris hasil, benar-benar menghasilkan dan mengunduh file `.csv` di browser, bukan toast kosong R-26).
 - **Mobile (`< 1024px`, `390px`):**
   - Tab pengalih di atas: `Editor & Hasil` | `Skema TokoKita` | `Contoh Query`.
@@ -434,7 +436,7 @@ Setiap tampilan data wajib menangani seluruh state berikut dengan pesan penyebab
 
 ## 7. Bahasa Indonesia UX Microcopy Guidelines (R-02, R-15, R-16, R-36, R-38)
 
-1. **Larangan Mutlak Em Dash (R-02):** Dilarang menggunakan karakter em dash (`—`) di seluruh label UI, materi, prompt, petunjuk, pesan error, maupun tombol. Gunakan titik (`.`), koma (`,`), titik dua (`:`), atau tanda kurung `()`.
+1. **Larangan Mutlak Em Dash (R-02):** Dilarang menggunakan karakter em dash (`U+2014`) maupun en dash (`U+2013`) di seluruh label UI, materi, prompt, petunjuk, pesan error, maupun tombol. Gunakan titik (`.`), koma (`,`), titik dua (`:`), atau tanda kurung `()`.
 2. **Bahasa Langsung & Spesifik (R-16):** Hindari kata klise pemasaran seperti "Revolusioner", "Canggih", "Mulus", "Tanpa Batas", "Tingkatkan skill ke level berikutnya", "Perjalanan belajar", atau "Mulai sekarang juga". Tulis fakta konkret: jumlah modul, nama dialek (`MySQL 8`), nama dataset (`TokoKita`), dan hasil aksi.
 3. **Istilah SQL Tetap Baku:** Jangan menerjemahkan kata kunci SQL atau istilah teknis yang sudah lazim (`SELECT`, `JOIN`, `GROUP BY`, `CTE`, `Window Functions`, `INDEX`, `EXPLAIN`, `Primary Key`, `Foreign Key`, `NULL`, `rollback`). Gunakan gaya `<code>` untuk nama tabel, kolom, dan kata kunci di dalam prosa.
 4. **CTA Berorientasi Aksi (R-15):**

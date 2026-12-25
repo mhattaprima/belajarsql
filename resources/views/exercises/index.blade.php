@@ -87,7 +87,7 @@
             <p>
                 Menampilkan <strong class="tabular-nums text-[var(--text-primary)]" data-filter-count>{{ $exercises->count() }}</strong> dari <span class="tabular-nums">{{ $exercises->count() }}</span> latihan
             </p>
-            <button type="button" data-filter-reset class="font-semibold text-[var(--accent-text)] hover:underline py-1">
+            <button type="button" data-filter-reset class="inline-flex items-center min-h-[44px] px-2 lg:min-h-[32px] font-semibold text-[var(--accent-text)] hover:underline">
                 Reset Filter
             </button>
         </div>
@@ -136,7 +136,7 @@
                 </div>
 
                 <div class="min-w-0">
-                    <a href="{{ $exUrl }}" class="font-[var(--font-display)] text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-text)] hover:underline">
+                    <a href="{{ $exUrl }}" class="font-display text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-text)] hover:underline">
                         {{ $ex->title }}
                     </a>
                     @if($les)
@@ -182,7 +182,7 @@
         hidden
         class="mt-6 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center"
     >
-        <p class="font-[var(--font-display)] text-base font-bold text-[var(--text-primary)]">
+        <p class="font-display text-base font-bold text-[var(--text-primary)]">
             Tidak ada latihan yang cocok dengan filter ini.
         </p>
         <p class="mt-1 text-sm text-[var(--text-secondary)]">

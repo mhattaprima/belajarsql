@@ -4,9 +4,11 @@
 
 @section('content')
 @php
-    $defaultSql = !empty($presets) && isset($presets[0]['sql'])
-        ? $presets[0]['sql']
-        : "SELECT id, name, price, stock\nFROM products\nORDER BY price DESC\nLIMIT 10;";
+    $defaultSql = !empty($initialSql)
+        ? $initialSql
+        : (!empty($presets) && isset($presets[0]['sql'])
+            ? $presets[0]['sql']
+            : "SELECT id, name, price, stock\nFROM products\nORDER BY price DESC\nLIMIT 10;");
 @endphp
 
 <div class="max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-5 sm:py-6 flex-1 flex flex-col gap-4" data-playground-workbench data-pane-scope>
@@ -56,17 +58,19 @@
             aria-label="Skema tabel TokoKita dan contoh query"
             class="hidden lg:flex flex-col gap-5 w-full lg:w-[330px] shrink-0"
         >
-            <div class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-                <h2 class="font-[var(--font-display)] text-sm font-bold text-[var(--text-primary)] mb-3">
-                    Contoh Query Siap Pakai
-                </h2>
-                <div class="flex flex-col gap-2">
+            <div class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+                <div class="px-4 py-3 bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)]">
+                    <h2 class="font-display text-sm font-bold text-[var(--text-primary)]">
+                        Contoh Query Siap Pakai
+                    </h2>
+                </div>
+                <div class="divide-y divide-[var(--border-subtle)]">
                     @foreach($presets as $preset)
                         <button
                             type="button"
                             data-preset-sql="{{ $preset['sql'] }}"
                             data-preset-title="{{ $preset['title'] }}"
-                            class="w-full text-left p-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)] transition-colors min-h-[44px]"
+                            class="w-full text-left px-4 py-3 bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] transition-colors min-h-[44px]"
                         >
                             <span class="block text-xs font-semibold text-[var(--text-primary)]">{{ $preset['title'] }}</span>
                             @if(!empty($preset['description']))
@@ -77,11 +81,13 @@
                 </div>
             </div>
 
-            <div class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-                <h2 class="font-[var(--font-display)] text-sm font-bold text-[var(--text-primary)] mb-3">
-                    Schema Explorer
-                </h2>
-                @include('partials.schema-explorer')
+            <div class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+                <div class="px-4 py-3 bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)]">
+                    <h2 class="font-display text-sm font-bold text-[var(--text-primary)]">
+                        Schema Explorer
+                    </h2>
+                </div>
+                @include('partials.schema-explorer', ['flat' => true])
             </div>
         </aside>
 

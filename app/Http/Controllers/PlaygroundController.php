@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Sql\SchemaInspectorService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class PlaygroundController extends Controller
 {
@@ -11,9 +12,12 @@ class PlaygroundController extends Controller
         private readonly SchemaInspectorService $schemaInspector,
     ) {}
 
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
         $schemaTables = $this->schemaInspector->inspect();
+
+        $q = trim((string) $request->query('q', ''));
+        $initialSql = ($q !== '' && mb_strlen($q) <= 2000) ? $q : null;
 
         $presets = [
             [
@@ -48,6 +52,6 @@ class PlaygroundController extends Controller
             ],
         ];
 
-        return view('playground.index', compact('schemaTables', 'presets'));
+        return view('playground.index', compact('schemaTables', 'presets', 'initialSql'));
     }
 }

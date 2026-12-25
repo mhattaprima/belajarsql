@@ -25,7 +25,7 @@
         <div class="h-full max-w-[1600px] mx-auto px-4 lg:px-6 flex items-center justify-between gap-4">
             <div class="flex items-center gap-6 min-w-0">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 min-h-[44px] no-underline group" aria-label="BelajarSQL Beranda">
-                    <span class="font-[var(--font-display)] font-extrabold text-lg tracking-tight text-[var(--text-primary)]">Belajar</span>
+                    <span class="font-display font-extrabold text-lg tracking-tight text-[var(--text-primary)]">Belajar</span>
                     <span class="font-mono font-semibold text-sm px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]">SQL</span>
                 </a>
 
@@ -98,7 +98,7 @@
         <div class="drawer-backdrop" data-drawer-backdrop></div>
         <div class="drawer-panel right-0 p-4 flex flex-col gap-4" role="dialog" aria-modal="true" aria-label="Menu navigasi">
             <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-                <span class="font-[var(--font-display)] font-bold text-base text-[var(--text-primary)]">Navigasi BelajarSQL</span>
+                <span class="font-display font-bold text-base text-[var(--text-primary)]">Navigasi BelajarSQL</span>
                 <button type="button" data-drawer-close class="btn btn-secondary btn-compact">Tutup</button>
             </div>
 
@@ -149,13 +149,13 @@
         <footer class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-auto">
             <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[var(--text-secondary)]">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span class="font-[var(--font-display)] font-bold text-[var(--text-primary)]">BelajarSQL</span>
+                    <span class="font-display font-bold text-[var(--text-primary)]">BelajarSQL</span>
                     <span>Kurikulum dan Sandbox MySQL 8 (Dataset TokoKita)</span>
                 </div>
-                <nav aria-label="Tautan kaki halaman" class="flex flex-wrap items-center gap-4">
-                    <a href="{{ route('home') }}#kurikulum" class="hover:text-[var(--accent-text)] underline-offset-4 hover:underline py-1">Kurikulum</a>
-                    <a href="{{ route('exercises.index') }}" class="hover:text-[var(--accent-text)] underline-offset-4 hover:underline py-1">Latihan</a>
-                    <a href="{{ route('playground.index') }}" class="hover:text-[var(--accent-text)] underline-offset-4 hover:underline py-1">Playground</a>
+                <nav aria-label="Tautan kaki halaman" class="flex flex-wrap items-center gap-2 sm:gap-4">
+                    <a href="{{ route('home') }}#kurikulum" class="inline-flex items-center min-h-[44px] px-1 hover:text-[var(--accent-text)] underline-offset-4 hover:underline">Kurikulum</a>
+                    <a href="{{ route('exercises.index') }}" class="inline-flex items-center min-h-[44px] px-1 hover:text-[var(--accent-text)] underline-offset-4 hover:underline">Latihan</a>
+                    <a href="{{ route('playground.index') }}" class="inline-flex items-center min-h-[44px] px-1 hover:text-[var(--accent-text)] underline-offset-4 hover:underline">Playground</a>
                 </nav>
             </div>
         </footer>

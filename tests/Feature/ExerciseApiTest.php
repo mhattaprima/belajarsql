@@ -59,7 +59,7 @@ class ExerciseApiTest extends TestCase
                         'name',
                         'row_count',
                         'columns' => [
-                            '*' => ['name', 'type', 'nullable', 'key'],
+                            '*' => ['name', 'type', 'nullable', 'key', 'references'],
                         ],
                     ],
                 ],
@@ -72,6 +72,24 @@ class ExerciseApiTest extends TestCase
         $this->assertSame(30, $tablesByName['orders']['row_count']);
         $this->assertSame(58, $tablesByName['order_items']['row_count']);
         $this->assertSame(15, $tablesByName['reviews']['row_count']);
+
+        $productColumns = collect($tablesByName['products']['columns'])->keyBy('name');
+        $this->assertSame('categories.id', $productColumns['category_id']['references']);
+
+        $orderColumns = collect($tablesByName['orders']['columns'])->keyBy('name');
+        $this->assertSame('MUL', $orderColumns['order_date']['key']);
+        $this->assertNull($orderColumns['order_date']['references']);
+    }
+
+    public function test_playground_page_accepts_optional_initial_sql_query(): void
+    {
+        $this->get('/playground?q=SELECT%201')
+            ->assertOk()
+            ->assertViewHas('initialSql', 'SELECT 1');
+
+        $this->get('/playground')
+            ->assertOk()
+            ->assertViewHas('initialSql', null);
     }
 
     public function test_playground_run_executes_valid_sql_and_blocks_unsafe_sql(): void

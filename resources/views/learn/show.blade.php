@@ -10,6 +10,7 @@
     $hints = $activeExercise ? ($activeExercise->hints_json ?? []) : [];
     $quizOptions = $activeExercise ? ($activeExercise->quiz_options_json ?? []) : [];
     $openExerciseTabFirst = request()->has('latihan') && $activeExercise;
+    $startsInExampleMode = !$openExerciseTabFirst && $activeExercise && !$isQuiz && !empty($lesson->example_sql);
 
     $prevUrl = $prevLesson
         ? route('learn.show', ['module' => $prevLesson->module->slug ?? $module->slug, 'lesson' => $prevLesson->slug])
@@ -57,6 +58,9 @@
         data-exercise-id="{{ $activeExercise->id }}"
         data-exercise-type="{{ $activeExercise->type }}"
         data-starter-sql="{{ $activeExercise->starter_sql ?? '' }}"
+        data-example-sql="{{ $lesson->example_sql ?? '' }}"
+        data-active-exercise-title="{{ $activeExercise->title }}"
+        data-editor-mode="{{ $startsInExampleMode ? 'example' : 'exercise' }}"
         data-total-hints="{{ count($hints) }}"
         data-next-url="{{ $nextStepUrl }}"
         data-next-label="{{ $nextStepLabel }}"
@@ -89,9 +93,9 @@
 
             <div class="min-w-0">
                 <p class="text-[11px] font-mono text-[var(--text-muted)] truncate">
-                    Modul {{ str_pad((string) $module->order_index, 2, '0', STR_PAD_LEFT) }}: {{ $module->title }}
+                    {{ $module->title }}
                 </p>
-                <h1 class="font-[var(--font-display)] text-sm sm:text-base font-bold text-[var(--text-primary)] truncate">
+                <h1 class="font-display text-sm sm:text-base font-bold text-[var(--text-primary)] truncate">
                     {{ $module->order_index }}.{{ $lesson->order_index }} {{ $lesson->title }}
                 </h1>
             </div>
@@ -149,7 +153,7 @@
             <div class="drawer-backdrop" data-drawer-backdrop></div>
             <div class="drawer-panel left-0 p-4 flex flex-col gap-3" role="dialog" aria-modal="true" aria-label="Daftar modul dan materi">
                 <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-                    <span class="font-[var(--font-display)] font-bold text-base text-[var(--text-primary)]">Daftar Modul</span>
+                    <span class="font-display font-bold text-base text-[var(--text-primary)]">Daftar Modul</span>
                     <button type="button" data-drawer-close class="btn btn-secondary btn-compact">Tutup</button>
                 </div>
                 @include('partials.module-nav')
@@ -232,14 +236,36 @@
                         </div>
                     @endif
 
-                    <div class="mt-6 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
-                        @if($prevUrl)
-                            <a href="{{ $prevUrl }}" class="btn btn-secondary btn-compact">Materi Sebelumnya</a>
+                    <div class="mt-6 pt-4 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+                        @if($exercises->count() > 0)
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <button
+                                    type="button"
+                                    data-start-lesson-exercises
+                                    class="btn btn-primary btn-compact w-full sm:w-auto"
+                                >
+                                    Kerjakan Latihan Materi Ini ({{ $exercises->count() }} Soal)
+                                </button>
+                                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                                    @if($prevUrl)
+                                        <a href="{{ $prevUrl }}" class="btn btn-secondary btn-compact">Materi Sebelumnya</a>
+                                    @endif
+                                    @if($nextLessonRoute)
+                                        <a href="{{ $nextLessonRoute }}" class="btn btn-secondary btn-compact">Materi Berikutnya</a>
+                                    @endif
+                                </div>
+                            </div>
                         @else
-                            <span></span>
-                        @endif
-                        @if($nextLessonRoute)
-                            <a href="{{ $nextLessonRoute }}" class="btn btn-primary btn-compact">Materi Berikutnya</a>
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                @if($prevUrl)
+                                    <a href="{{ $prevUrl }}" class="btn btn-secondary btn-compact">Materi Sebelumnya</a>
+                                @else
+                                    <span></span>
+                                @endif
+                                @if($nextLessonRoute)
+                                    <a href="{{ $nextLessonRoute }}" class="btn btn-primary btn-compact">Materi Berikutnya</a>
+                                @endif
+                            </div>
                         @endif
                     </div>
                 </div>
@@ -258,7 +284,7 @@
                                         href="{{ route('learn.show', ['module' => $module->slug, 'lesson' => $lesson->slug, 'latihan' => $ex->slug]) }}"
                                         data-exercise-status-id="{{ $ex->id }}"
                                         data-completed="{{ $isExDone ? '1' : '0' }}"
-                                        class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-[var(--radius-md)] border text-xs font-semibold transition-colors {{ $isActiveEx ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)]' : 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]' }}"
+                                        class="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[40px] px-3 rounded-[var(--radius-md)] border text-xs font-semibold transition-colors {{ $isActiveEx ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)]' : 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]' }}"
                                     >
                                         <span>Latihan {{ $idx + 1 }}</span>
                                         <span data-pill-check @unless($isExDone) hidden @endunless class="text-[var(--success-text)]" aria-label="Selesai">(Selesai)</span>
@@ -282,7 +308,7 @@
                                 </span>
                             </div>
 
-                            <h2 class="font-[var(--font-display)] text-lg font-bold text-[var(--text-primary)] leading-snug mb-3">
+                            <h2 class="font-display text-lg font-bold text-[var(--text-primary)] leading-snug mb-3">
                                 {{ $activeExercise->title }}
                             </h2>
 
@@ -316,7 +342,7 @@
 
                             {{-- Progressive Hints & Reveal Solution --}}
                             <div class="mt-6 pt-4 border-t border-[var(--border-subtle)] flex flex-col gap-3">
-                                <h3 class="font-[var(--font-display)] text-sm font-bold text-[var(--text-primary)]">
+                                <h3 class="font-display text-sm font-bold text-[var(--text-primary)]">
                                     Petunjuk Bertahap &amp; Kunci Jawaban
                                 </h3>
 
@@ -397,7 +423,7 @@
                 <div class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 flex flex-col gap-4">
                     <div>
                         <p class="text-xs font-mono font-semibold text-[var(--accent-text)] mb-1">Latihan Pilihan Ganda</p>
-                        <h2 class="font-[var(--font-display)] text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                        <h2 class="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
                             {{ $activeExercise->title }}
                         </h2>
                     </div>
@@ -431,6 +457,44 @@
                     <div data-feedback-banner hidden></div>
                 </div>
             @else
+                @if($activeExercise)
+                    {{-- Editor Context Bar --}}
+                    <div
+                        data-editor-context-bar
+                        class="shrink-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                            <span
+                                data-editor-context-badge
+                                class="badge {{ $startsInExampleMode ? 'badge-info' : 'badge-accent' }} shrink-0"
+                            >
+                                {{ $startsInExampleMode ? 'Contoh Materi' : 'Latihan Aktif' }}
+                            </span>
+                            <p data-editor-context-text class="text-xs text-[var(--text-secondary)] leading-snug min-w-0">
+                                @if($startsInExampleMode)
+                                    Sedang mencoba contoh materi. Buka tab Soal atau klik Kerjakan Latihan untuk memuat template latihan.
+                                @else
+                                    Latihan aktif: <strong class="text-[var(--text-primary)]">{{ $activeExercise->title }}</strong>
+                                @endif
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" data-open-soal-tab class="btn btn-secondary btn-compact">
+                                Lihat Soal
+                            </button>
+                            @if($lesson->example_sql)
+                                <button
+                                    type="button"
+                                    data-load-example-sql="{{ $lesson->example_sql }}"
+                                    class="btn btn-ghost btn-compact"
+                                >
+                                    Muat Contoh Materi
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
                 {{-- Dark SQL Editor Panel --}}
                 <div data-sql-editor-shell class="sql-editor-shell shrink-0">
                     <div class="sql-editor-header">
@@ -469,7 +533,7 @@
                                 autocomplete="off"
                                 autocapitalize="off"
                                 aria-label="Editor query SQL MySQL 8"
-                            >{{ $activeExercise?->starter_sql ?? $lesson->example_sql ?? '' }}</textarea>
+                            >{{ $startsInExampleMode ? $lesson->example_sql : ($activeExercise?->starter_sql ?? $lesson->example_sql ?? '') }}</textarea>
                         </div>
                     </div>
 

@@ -82,6 +82,10 @@ function initAriaTabs() {
                 }
             });
             if (moveFocus) tab.focus();
+            tab.dispatchEvent(new CustomEvent('belajarsql:tab-activated', {
+                bubbles: true,
+                detail: { tabId: tab.id || '' },
+            }));
         }
 
         tabs.forEach((tab, index) => {
@@ -229,8 +233,12 @@ function initExerciseCatalogFilters() {
 }
 
 function initStaticSqlHighlight() {
-    document.querySelectorAll('[data-static-sql-highlight]').forEach((codeEl) => {
+    const targets = document.querySelectorAll('[data-static-sql-highlight], .prose-sql pre code');
+    targets.forEach((codeEl) => {
+        if (codeEl.dataset.sqlHighlighted === '1') return;
         const raw = codeEl.textContent || '';
+        codeEl.dataset.rawSql = raw;
+        codeEl.dataset.sqlHighlighted = '1';
         codeEl.innerHTML = highlightSql(raw);
     });
 }

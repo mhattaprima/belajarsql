@@ -113,13 +113,13 @@
             </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-col gap-2 text-sm text-[var(--text-secondary)]">
-            <p>
-                Sudah punya akun?
-                <a href="{{ route('login') }}" class="font-semibold text-[var(--accent-text)] underline underline-offset-2">Masuk di sini</a>
+        <div class="mt-6 pt-5 border-t border-[var(--border-subtle)] flex flex-col gap-1 text-sm text-[var(--text-secondary)]">
+            <p class="flex flex-wrap items-center gap-1">
+                <span>Sudah punya akun?</span>
+                <a href="{{ route('login') }}" class="inline-flex items-center min-h-[44px] lg:min-h-[28px] px-1 font-semibold text-[var(--accent-text)] underline underline-offset-2">Masuk di sini</a>
             </p>
             <p>
-                <a href="{{ route('home') }}" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-2">
+                <a href="{{ route('home') }}" class="inline-flex items-center min-h-[44px] lg:min-h-[28px] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-2">
                     Lanjut belajar tanpa akun
                 </a>
             </p>
